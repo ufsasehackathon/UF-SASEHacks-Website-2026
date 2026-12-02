@@ -1,15 +1,21 @@
 import Link from "next/link";
 import { getCurrentRole } from "@/lib/session";
-import { getCheckinSummary } from "./actions";
+import { getCheckinSummary, listAccepted } from "./actions";
 import { CheckinSearch } from "@/components/staff/CheckinSearch";
 import { WaitlistTable } from "@/components/staff/WaitlistTable";
 import { CapacityEditor } from "@/components/staff/CapacityEditor";
 
-/** Day-of check-in (owner + staff; the /staff layout checks the role): counter, search, waitlist. Owners can edit capacity. */
+/** Day-of check-in (owner + staff; the /staff layout checks the role): counter, search + accepted table, waitlist. Owners can edit capacity. */
 export default async function StaffCheckinPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
-  const [{ role }, summary, { view }] = await Promise.all([getCurrentRole(), getCheckinSummary(), searchParams]);
-  const { checkedIn, capacity, waitlist, error } = summary;
+  const { view } = await searchParams;
   const showWaitlist = view === "waitlist";
+  // The accepted table is only on the Search view
+  const [{ role }, summary, accepted] = await Promise.all([
+    getCurrentRole(),
+    getCheckinSummary(),
+    showWaitlist ? null : listAccepted(),
+  ]);
+  const { checkedIn, capacity, waitlist, error } = summary;
 
   const subTab = (active: boolean) =>
     `rounded-full px-4 py-1.5 text-sm transition-colors ${
@@ -54,7 +60,13 @@ export default async function StaffCheckinPage({ searchParams }: { searchParams:
         </Link>
       </nav>
 
-      {showWaitlist ? <WaitlistTable people={waitlist} /> : <CheckinSearch waitlistIds={waitlist.map(p => p.userId)} />}
+      {showWaitlist ? <WaitlistTable people={waitlist} /> : (
+        <CheckinSearch
+          waitlistIds={waitlist.map(p => p.userId)}
+          accepted={accepted?.people ?? []}
+          acceptedError={accepted?.ok === false ? accepted.error : undefined}
+        />
+      )}
     </div>
   );
 }

@@ -31,8 +31,8 @@ function one<T>(value: T | T[] | null | undefined): T | null {
   return Array.isArray(value) ? value[0] ?? null : value ?? null;
 }
 
-/** Main-event ('Check-in') check-in times for these users */
-async function checkInTimes(supabase: SupabaseClient, userIds: string[]) {
+/** Main-event ('Check-in') check-in times for these users (`"all"`: everyone checked in, no id list in the URL) */
+async function checkInTimes(supabase: SupabaseClient, userIds: string[] | "all") {
   const times = new Map<string, string>();
   if (userIds.length === 0) return { times };
 
@@ -40,11 +40,9 @@ async function checkInTimes(supabase: SupabaseClient, userIds: string[]) {
   if (eventError) return { times, error: eventError.message };
   if (!event) return { times };
 
-  const { data, error } = await supabase
-    .from("attendance")
-    .select("user_id, created_at")
-    .eq("event_id", event.id)
-    .in("user_id", userIds);
+  let query = supabase.from("attendance").select("user_id, created_at").eq("event_id", event.id);
+  if (userIds !== "all") query = query.in("user_id", userIds);
+  const { data, error } = await query;
   if (error) return { times, error: error.message };
   for (const row of data ?? []) times.set(row.user_id, row.created_at);
   return { times };
@@ -85,6 +83,37 @@ export async function searchPeople(query: string): Promise<{ ok: boolean; error?
   if (timesError) return { ok: false, error: timesError, people: [] };
 
   return { ok: true, people: rows.map(r => toPerson(r, one(r.registrations), times.get(r.id) ?? null)) };
+}
+
+/**
+ * Staff/owner: everyone accepted (`accepted` = hasn't RSVP'd yet, `confirmed` = RSVP'd yes or admitted
+ * from the waitlist), sorted by name, with their check-in time. The table under the Check-in search.
+ * A read, so no revalidate. PostgREST returns at most 1000 rows (Supabase's default max rows).
+ */
+export async function listAccepted(): Promise<{ ok: boolean; error?: string; people: CheckinPerson[] }> {
+  const auth = await requireRole(STAFF_ROLES);
+  if (!auth.ok) return { ...auth, people: [] };
+
+  const [regsRes, timesRes] = await Promise.all([
+    auth.supabase
+      .from("registrations")
+      .select(`${REGISTRATION_COLUMNS}, profiles(${PROFILE_COLUMNS})`)
+      .in("status", ["accepted", "confirmed"]),
+    checkInTimes(auth.supabase, "all"),
+  ]);
+  const error = regsRes.error?.message ?? timesRes.error;
+  if (error) {
+    console.error("listAccepted failed:", error);
+    return { ok: false, error, people: [] };
+  }
+
+  const regs = (regsRes.data ?? []) as unknown as (RegistrationRow & { profiles: ProfileRow | ProfileRow[] | null })[];
+  const people = regs.flatMap(r => {
+    const profile = one(r.profiles);
+    return profile ? [toPerson(profile, r, timesRes.times.get(r.user_id) ?? null)] : [];
+  });
+  people.sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+  return { ok: true, people };
 }
 
 /** Run a staff RPC that takes a user id, passing its error message through */

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { actAs, revalidatePath } from "../helpers/next";
 import { sql } from "../helpers/db";
-import { createUser, getRegistration, linkDiscord, setRegistration, type TestUser } from "../helpers/users";
+import { accept, createUser, getRegistration, linkDiscord, setRegistration, type TestUser } from "../helpers/users";
 
 vi.mock("@/lib/supabase/server", async () => (await import("../helpers/next")).nextMocks.server);
 vi.mock("next/cache", async () => (await import("../helpers/next")).nextMocks.cache);
@@ -93,6 +93,43 @@ describe("searchPeople", () => {
   it('hackers get "Not allowed"', async () => {
     actAs(await createUser());
     expect(await checkin.searchPeople("Test")).toEqual({ ok: false, error: "Not allowed", people: [] });
+  });
+});
+
+describe("listAccepted", () => {
+  it("lists accepted and confirmed people by name with check-in times, and nobody else", async () => {
+    const t = tag();
+    const zed = await createUser({ firstName: `Zed${t}` });
+    await setRegistration(zed.id, { status: "confirmed" });
+    const amy = await createUser({ firstName: `amy${t}` });
+    await accept(amy.id);
+    const checked = await createUser({ firstName: `Mo${t}` });
+    await setRegistration(checked.id, { status: "confirmed" });
+    const others: string[] = [];
+    for (const status of ["draft", "pending", "declined", "rejected", "waitlist"] as const) {
+      const u = await createUser({ firstName: `Other${t}` });
+      await setRegistration(u.id, { status });
+      others.push(u.id);
+    }
+    actAs(staff);
+    expect(await checkin.checkIn(checked.id)).toEqual({ ok: true });
+    revalidatePath.mockClear();
+
+    const res = await checkin.listAccepted();
+    expect(res.ok).toBe(true);
+    const mine = res.people.filter(p => p.name.includes(t));
+    // case-insensitive name order: amy, Mo, Zed
+    expect(mine.map(p => p.userId)).toEqual([amy.id, checked.id, zed.id]);
+    expect(mine.map(p => p.status)).toEqual(["accepted", "confirmed", "confirmed"]);
+    expect(mine[1].checkedInAt).toBeTruthy();
+    expect(mine[0].checkedInAt).toBeNull();
+    expect(res.people.some(p => others.includes(p.userId))).toBe(false);
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it('hackers get "Not allowed"', async () => {
+    actAs(await createUser());
+    expect(await checkin.listAccepted()).toEqual({ ok: false, error: "Not allowed", people: [] });
   });
 });
 

@@ -203,6 +203,8 @@ alter table public.settings add column if not exists capacity integer;
 alter table public.settings drop constraint if exists settings_capacity_check;
 alter table public.settings add constraint settings_capacity_check
   check (capacity is null or capacity > 0);
+-- last time the GitHub keep-alive cron pinged the database (written by keep_alive()).
+alter table public.settings add column if not exists last_keep_alive timestamptz;
 
 -- review decisions staff have made that an owner hasn't sent yet. registrations.status stays
 -- 'pending' until apply_decisions() sends them, and hackers can't read this table, so the
@@ -931,14 +933,19 @@ revoke all on function public.mark_own_status_emailed(text) from public;
 grant execute on function public.mark_own_status_emailed(text) to authenticated;
 
 -- keep-alive ping for the GitHub Actions cron (.github/workflows/supabase-keepalive.yml).
--- Does a real read of mailing_list without exposing any emails to anon: returns only the row count.
+-- Free-tier projects pause after a week of low database activity, and a read every few days
+-- wasn't enough, so this also writes: it stamps settings.last_keep_alive, then returns only the
+-- mailing_list row count (never the emails). The timestamp also shows when the cron last got through.
 create or replace function public.keep_alive()
 returns bigint
-language sql
+language plpgsql
 security definer
 set search_path = public
 as $$
-  select count(*) from public.mailing_list;
+begin
+  update public.settings set last_keep_alive = now() where id;
+  return (select count(*) from public.mailing_list);
+end
 $$;
 
 revoke all on function public.keep_alive() from public;

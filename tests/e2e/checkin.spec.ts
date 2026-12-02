@@ -53,6 +53,32 @@ test("staff search and check in a confirmed hacker, then undo", async ({ page, c
   await expect(counter(page)).toHaveText(checkedIn(0));
 });
 
+test("accepted table under the search lists everyone accepted and checks them in", async ({ page, context, baseURL }) => {
+  const id = randomUUID().slice(0, 6);
+  const yes = await hacker(`Tabby Yes ${id}`);
+  await setRegistration(yes.id, { status: "confirmed", submitted_at: new Date().toISOString() });
+  const notYet = await hacker(`Tabby Later ${id}`);
+  await accept(notYet.id);
+  const declined = await hacker(`Tabby Nope ${id}`);
+  await setRegistration(declined.id, { status: "declined", submitted_at: new Date().toISOString() });
+  await signInStaff(page, context, baseURL!);
+
+  await expect(page.getByRole("heading", { name: /^Accepted \(\d+\) · \d+ checked in$/ })).toBeVisible();
+  const row = (name: string) => page.getByTestId("accepted-row").filter({ hasText: name });
+  await expect(row(`Tabby Yes ${id}`)).toContainText("Yes");
+  await expect(row(`Tabby Later ${id}`)).toContainText("Not yet");
+  await expect(row(`Tabby Later ${id}`).getByRole("button", { name: "Add to waitlist" })).toBeVisible();
+  await expect(row(`Tabby Nope ${id}`)).toHaveCount(0);
+
+  await row(`Tabby Yes ${id}`).getByRole("button", { name: "Check in" }).click();
+  await expect(row(`Tabby Yes ${id}`)).toContainText(/Checked in \d{1,2}:\d{2} [AP]M ET/);
+  await expect(counter(page)).toHaveText(checkedIn(1));
+
+  // the table isn't on the Waitlist view
+  await page.getByRole("link", { name: /^Waitlist \(\d+\)$/ }).click();
+  await expect(page.getByTestId("accepted-row")).toHaveCount(0);
+});
+
 test("accepted no-RSVP goes to the waitlist and gets admitted", async ({ page, context, baseURL }) => {
   const name = `Wally Waits ${randomUUID().slice(0, 6)}`;
   const user = await hacker(name);

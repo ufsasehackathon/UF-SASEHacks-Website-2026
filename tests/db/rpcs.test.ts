@@ -234,6 +234,16 @@ describe("keep_alive", () => {
     expect(error).toBeNull();
     expect(Number(data)).toBe(2);
   });
+
+  it("writes a heartbeat to settings.last_keep_alive", async () => {
+    await sql(`update public.settings set last_keep_alive = null`);
+    const { error } = await anonClient().rpc("keep_alive");
+    expect(error).toBeNull();
+    const [row] = await sql<{ recent: boolean }>(
+      `select last_keep_alive > now() - interval '1 minute' as recent from public.settings`,
+    );
+    expect(row.recent).toBe(true);
+  });
 });
 
 describe("role helpers", () => {
