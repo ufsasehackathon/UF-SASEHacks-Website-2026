@@ -26,10 +26,11 @@ const InstagramIcon = ({ size = 18 }: { size?: number }) => (
 
 interface HeaderClientProps {
   user: User | null
-  showDashboard: boolean
+  /** null when signed out */
+  dashboardHref: string | null
 }
 
-export default function HeaderClient({ user, showDashboard }: HeaderClientProps) {
+export default function HeaderClient({ user, dashboardHref }: HeaderClientProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
 
@@ -84,8 +85,8 @@ export default function HeaderClient({ user, showDashboard }: HeaderClientProps)
             ))}
           </div>
 
-          {showDashboard && (
-            <Link href="/portal" className="hidden sm:inline-flex px-5 py-1.5 rounded-full text-xs font-black bg-[#560700] text-[#FFE4B3] hover:opacity-90 transition-opacity uppercase">
+          {dashboardHref && (
+            <Link href={dashboardHref} className="hidden sm:inline-flex px-5 py-1.5 rounded-full text-xs font-black border border-[#560700] text-[#560700] hover:bg-[#560700] hover:text-[#FFE4B3] transition-all uppercase">
               Dashboard
             </Link>
           )}
@@ -119,8 +120,8 @@ export default function HeaderClient({ user, showDashboard }: HeaderClientProps)
                 {link.name}
               </Link>
             ))}
-            {showDashboard && (
-              <Link href="/portal" className="text-[#560700] border-b border-[#560700]/5 pb-2" onClick={() => setMobileMenuOpen(false)}>
+            {dashboardHref && (
+              <Link href={dashboardHref} className="text-[#560700] border-b border-[#560700]/5 pb-2" onClick={() => setMobileMenuOpen(false)}>
                 DASHBOARD
               </Link>
             )}

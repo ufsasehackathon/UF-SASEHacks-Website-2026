@@ -1,27 +1,54 @@
 name: Supabase keep-alive
 
-# Free-tier Supabase projects pause after ~7 days without activity.
-# This pings the database every 3 days so it stays awake.
+# Free-tier Supabase projects pause after a week of low database activity. One read every
+# 3 days wasn't enough: the project still paused. GitHub also runs scheduled jobs hours late
+# and sometimes drops them, and one failed ping (e.g. a DNS blip) left a 6+ day gap.
+# So: ping twice a day, retry failures, check that the database really answered, and have
+# keep_alive() write as well as read (supabase/schema.sql).
+# Note: GitHub disables scheduled workflows in public repos after 60 days without commits.
+# If the repo goes quiet, re-enable this under Actions.
 on:
   schedule:
-    - cron: "0 12 */3 * *"
+    # off the top of the hour, when GitHub's scheduler is most congested
+    - cron: "17 3,15 * * *"
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Query Supabase
+      - name: Ping Supabase
         env:
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-        # keep_alive() is a security-definer RPC that reads mailing_list (anon can't select it directly
-        # because of RLS) and returns only the row count. Defined in supabase/schema.sql.
+        # keep_alive() is a security-definer RPC: it stamps settings.last_keep_alive and returns
+        # only the mailing_list row count (anon can't read mailing_list because of RLS).
         run: |
-          count=$(curl --fail --silent --show-error -X POST \
-            "$SUPABASE_URL/rest/v1/rpc/keep_alive" \
+          set -euo pipefail
+          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
+            echo "::error::NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY secrets are not set"
+            exit 1
+          fi
+
+          headers=$(mktemp)
+          # --retry-all-errors also retries DNS failures and 5xx (a paused/waking project answers 5xx)
+          body=$(curl --fail --silent --show-error \
+            --retry 6 --retry-delay 30 --retry-all-errors --max-time 30 \
+            --dump-header "$headers" \
+            -X POST "${SUPABASE_URL%/}/rest/v1/rpc/keep_alive" \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
             -H "Content-Type: application/json" \
             -d '{}')
-          echo "mailing_list rows: $count"
+
+          ref=$(grep -i '^sb-project-ref:' "$headers" | tail -1 | cut -d' ' -f2 | tr -d '\r' || true)
+          echo "project ref: ${ref:-unknown}"
+
+          # The RPC returns a bare number. Anything else (an HTML error page, a JSON error)
+          # means the database didn't run it, so fail instead of reporting success.
+          if ! [[ "$body" =~ ^[0-9]+$ ]]; then
+            echo "::error::Unexpected response from keep_alive: ${body:0:300}"
+            exit 1
+          fi
+          echo "keep_alive ok, mailing_list rows: $body"
