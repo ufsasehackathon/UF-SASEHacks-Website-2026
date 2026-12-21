@@ -21,7 +21,7 @@ const WHO_CAN_COME = [
   "Any college student, undergrad or grad",
   "Every major and skill level",
   "No coding experience needed",
-  "Free meals, snacks, and swag",
+  "Free meals, snacks and swag",
 ];
 
 const heading = "font-[family-name:var(--font-heading)]";
@@ -40,7 +40,7 @@ export function AboutContent() {
           <h2
             className={`${heading} text-5xl leading-[0.9] text-arcade-yellow [text-shadow:4px_4px_0_var(--color-arcade-pink)] sm:text-6xl xl:text-7xl`}
           >
-            Three days to make the thing you keep talking about
+             Press start on your idea
           </h2>
           <p className={`${body} mt-6 max-w-[34rem] text-lg leading-relaxed text-white/90 md:text-xl`}>
             SASEHacks is a hackathon where students team up to design, build and present a project
@@ -48,7 +48,7 @@ export function AboutContent() {
             Scientists and Engineers at UF and open to builders of every background.
           </p>
         </div>
-        <div className="relative aspect-[3/2] overflow-hidden rounded-xl border-4 border-arcade-pink shadow-[8px_8px_0_var(--color-arcade-violet)]">
+        <div className="relative z-10 aspect-[3/2] overflow-hidden rounded-xl border-4 border-arcade-pink shadow-[8px_8px_0_var(--color-arcade-violet)]">
           <Image src={HALL.src} alt={HALL.alt} fill unoptimized priority className="object-cover" sizes="(max-width: 1024px) 100vw, 55vw" />
         </div>
       </div>
@@ -82,7 +82,7 @@ export function AboutContent() {
         </div>
         <div className="grid grid-cols-2 gap-4">
           {SIDE_PHOTOS.map((p) => (
-            <div key={p.src} className="relative aspect-[4/5] overflow-hidden rounded-xl border-4 border-arcade-pink">
+            <div key={p.src} className="relative z-10 aspect-[4/5] overflow-hidden rounded-xl border-4 border-arcade-pink">
               <Image src={p.src} alt={p.alt} fill unoptimized className="object-cover" sizes="(max-width: 1024px) 50vw, 25vw" />
             </div>
           ))}

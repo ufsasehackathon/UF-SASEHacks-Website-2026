@@ -80,7 +80,8 @@ export function TeamContent() {
           <h3 className="mb-4 font-[family-name:var(--font-heading)] text-3xl uppercase text-arcade-mint md:text-4xl">
             {team.label}
           </h3>
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {/* z-10: above the screen's scanlines (.crt::after), so the photos stay clean */}
+          <ul className="relative z-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {team.members.map((m) => {
               const card = (
                 <>
