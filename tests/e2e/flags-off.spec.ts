@@ -6,7 +6,8 @@ import { createUser, signIn } from "./support";
 
 test("no Login link on the home page", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open About" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /SASEHacks/ })).toBeAttached();
   await expect(page.getByRole("link", { name: "Login" })).toHaveCount(0);
 });
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CITY, DATES, VENUE } from "@/lib/constants";
+import { CITY, DATES, HACK_NAME, VENUE } from "@/lib/constants";
 import { getPublicImageUrl } from "@/lib/images";
 import MachineRoom from "@/components/arcade/MachineRoom";
 import { MLH_BADGE_HEIGHT, MLH_BADGE_RIGHT } from "@/components/MlhTrustBadge";
@@ -22,6 +22,10 @@ export default function HeroSection({ applyOpen }: Props) {
   return (
     // Everything is visible without scrolling: the machine room takes whatever height is left.
     <section className="relative flex h-dvh min-h-[560px] w-full flex-col overflow-hidden bg-arcade-bg pb-3 pt-28 lg:pt-[4.5rem]">
+      {/* The page's heading for screen readers and search engines: the logo and art are images */}
+      <h1 className="sr-only">
+        {HACK_NAME}: {DATES}, {VENUE}, {CITY}
+      </h1>
       <div className="mx-auto flex w-full max-w-6xl shrink-0 flex-col items-center px-4 text-center lg:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
