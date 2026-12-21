@@ -147,20 +147,20 @@ export function SponsorsContent() {
           budget.
         </p>
         <div className="mx-auto mt-6 flex max-w-md flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-          <span className="flex-1 break-all rounded-lg bg-arcade-bg px-4 py-3 font-[family-name:var(--font-body)] font-bold text-arcade-mint">
+          <span className="flex-1 break-all rounded-full bg-arcade-bg px-5 py-3 font-[family-name:var(--font-body)] font-bold text-arcade-mint">
             {SPONSOR_EMAIL}
           </span>
           <button
             type="button"
             onClick={copyEmail}
-            className="rounded-lg border-2 border-arcade-mint px-5 py-3 font-[family-name:var(--font-body)] font-bold text-arcade-mint transition-colors hover:bg-arcade-mint hover:text-arcade-bg"
+            className="rounded-full border-2 border-arcade-mint px-5 py-3 font-[family-name:var(--font-body)] font-bold text-arcade-mint transition-colors hover:bg-arcade-mint hover:text-arcade-bg"
           >
             {copied ? "Copied!" : "Copy"}
           </button>
         </div>
         <a
           href={`mailto:${SPONSOR_EMAIL}?subject=Sponsorship Inquiry for UF SASEHacks`}
-          className="mt-6 inline-block rounded-xl bg-arcade-pink px-8 py-3 font-[family-name:var(--font-heading)] text-2xl uppercase text-white transition-transform hover:scale-105"
+          className="mt-6 inline-block rounded-full bg-arcade-pink px-8 py-3 font-[family-name:var(--font-heading)] text-2xl uppercase text-white transition-transform hover:scale-105"
         >
           Email us
         </a>

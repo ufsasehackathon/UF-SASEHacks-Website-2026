@@ -30,6 +30,22 @@ test("an arcade cabinet zooms in and opens its page; Back to arcade goes home", 
   await expect(page.getByRole("link", { name: "Open About" })).toBeVisible();
 });
 
+test("the header logo on a cabinet's page goes home zooming out of that cabinet, like Back to arcade", async ({ page }) => {
+  // The zoom-out leaves its transition on the desktop scene's box (the art's parent); a plain visit sets none.
+  const sceneTransition = () =>
+    page.locator('img[alt^="SASEHACKS,"]').evaluate((img) => (img.parentElement as HTMLElement).style.transition);
+
+  await page.goto("/tracks");
+  // the MLH badge is on cabinet pages too
+  await expect(page.getByRole("link", { name: "Major League Hacking 2027 Hackathon Season" })).toBeVisible();
+  await page.getByRole("banner").getByRole("link", { name: "SASEHacks" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect.poll(sceneTransition).toContain("cubic-bezier(0.25, 0.8");
+
+  await page.goto("/");
+  expect(await sceneTransition()).toBe("");
+});
+
 test("cabinets link to their pages, so they work in a new tab", async ({ page }) => {
   await page.goto("/");
   for (const [name, href] of [["About", "/about"], ["Tracks", "/tracks"], ["Schedule", "/schedule"], ["Sponsors", "/sponsors"], ["FAQ", "/faq"]]) {

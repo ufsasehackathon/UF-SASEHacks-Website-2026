@@ -1,5 +1,5 @@
-// MLH's width from their embed code
-const WIDTH = "clamp(60px, 10vw, 100px)";
+// Smaller than MLH's embed code (clamp(60px, 10vw, 100px)), so it covers less of the page
+const WIDTH = "clamp(48px, 7vw, 76px)";
 /** The badge's height (its SVG is about 1:1.76) */
 export const MLH_BADGE_HEIGHT = `calc(${WIDTH} * 1.76)`;
 /** Space the header's logo link leaves for the badge in front of it */
@@ -13,7 +13,7 @@ export const MLH_BADGE_RIGHT = `calc(16px + max((100vw - 32px) * 0.025, (100vw -
 
 /**
  * MLH's official 2027 season trust badge (their link and image). Rendered by the header on the
- * home page, hanging from the top of the page at the nav pill's left end, so it stays with the
+ * home page and the cabinets' pages (ScreenPage starts below it), hanging from the top of the page at the nav pill's left end, so it stays with the
  * (fixed) header. (MLH's embed puts it fixed at the top right; we moved it.)
  */
 export default function MlhTrustBadge() {

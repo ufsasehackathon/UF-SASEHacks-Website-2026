@@ -74,3 +74,59 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .screen-enter { animation: none; }
 }
+
+/* Machine room flicker (MachineRoom). Each overlay is shaped by a mask (scripts/arcade-flicker-masks.py).
+   Screens: CRT scanlines that stutter now and then (opacity), which reads as the screen flickering
+   on both the lit (mint) and the dark screens, and a soft bright band rolling down (moved by
+   transform, so it never repaints).
+   The two animations' durations/delays are set per cabinet, so the screens never flicker in sync. */
+.screen-flicker {
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 64 / 0.16) 2px 4px);
+  animation: screen-flicker 6s steps(1, end) infinite;
+}
+.screen-roll {
+  background: linear-gradient(to bottom, transparent, rgb(255 255 255 / 0.16), transparent);
+  transform: translateY(-100%);
+  will-change: transform;
+  animation: screen-roll 8s linear infinite;
+}
+@keyframes screen-flicker {
+  0%, 100% { opacity: 0.7; }
+  41% { opacity: 0.7; }
+  42% { opacity: 0.2; }
+  43% { opacity: 1; }
+  44% { opacity: 0.35; }
+  45% { opacity: 0.7; }
+  77% { opacity: 1; }
+  78% { opacity: 0.7; }
+}
+@keyframes screen-roll {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(var(--roll-end, 286%)); }
+}
+
+/* The desktop art's SASEHACKS title: navy over the letters and their glow, almost always off,
+   so the neon dims for a few frames now and then. */
+.title-flicker {
+  background: var(--color-arcade-bg);
+  opacity: 0;
+  animation: title-flicker 7s steps(1, end) infinite 2s;
+}
+@keyframes title-flicker {
+  0%, 100% { opacity: 0; }
+  60% { opacity: 0.45; }
+  61% { opacity: 0.1; }
+  62% { opacity: 0.55; }
+  63% { opacity: 0; }
+  88% { opacity: 0.25; }
+  89% { opacity: 0; }
+}
+
+/* Hidden while the room zooms in or out (MachineRoom): scaled up, they'd be slow to draw. */
+.flicker-off .screen-flicker,
+.flicker-off .title-flicker {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen-flicker, .title-flicker { display: none; }
+}

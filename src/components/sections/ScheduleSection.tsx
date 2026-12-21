@@ -3,7 +3,7 @@
 import { useState } from "react";
 import ArcadeSection from "./ArcadeSection";
 
-type Kind = "food" | "ceremony" | "hacking" | "activity";
+type Kind = "food" | "ceremony" | "hacking" | "activity" | "event";
 
 type ScheduleEvent = {
   time: string;
@@ -17,6 +17,7 @@ const KIND_STYLE: Record<Kind, { label: string; bar: string; text: string }> = {
   ceremony: { label: "Ceremony", bar: "bg-arcade-mint", text: "text-arcade-mint" },
   hacking: { label: "Hacking", bar: "bg-arcade-pink", text: "text-arcade-pink" },
   activity: { label: "Activity", bar: "bg-arcade-violet", text: "text-[#a98bff]" },
+  event: { label: "Event", bar: "bg-[#6fa8ff]", text: "text-[#6fa8ff]" },
 };
 
 const DAYS: { id: string; label: string; events: ScheduleEvent[] }[] = [
@@ -24,7 +25,7 @@ const DAYS: { id: string; label: string; events: ScheduleEvent[] }[] = [
     id: "friday",
     label: "Day 1",
     events: [
-      { time: "6:00 PM", title: "Check-In", kind: "food" },
+      { time: "6:00 PM", title: "Check-In", kind: "event" },
       { time: "7:00 PM", title: "Opening Ceremony", kind: "ceremony" },
       { time: "7:30 PM", title: "Social", kind: "activity" },
       { time: "7:30 PM", title: "Dinner", kind: "food" },
@@ -36,12 +37,13 @@ const DAYS: { id: string; label: string; events: ScheduleEvent[] }[] = [
     label: "Day 2",
     events: [
       { time: "9:00 AM", title: "Breakfast", kind: "food" },
-      { time: "10:00 AM", title: "Workshop 1", kind: "activity" },
-      { time: "11:00 AM", title: "Workshop 2", kind: "activity" },
+      { time: "10:00 AM", title: "Career Fair", kind: "event" },
       { time: "12:00 PM", title: "Lunch", kind: "food" },
-      { time: "1:00 PM", title: "Workshop 3", kind: "activity" },
-      { time: "2:00 PM", title: "Career Fair", kind: "ceremony" },
+      { time: "2:00 PM", title: "Workshop 1", kind: "activity" },
+      { time: "3:00 PM", title: "Workshop 2", kind: "activity" },
+      { time: "4:00 PM", title: "Workshop 3", kind: "activity" },
       { time: "5:00 PM", title: "Workshop 4", kind: "activity" },
+      { time: "6:00 PM", title: "Workshop 5", kind: "activity" },
       { time: "7:00 PM", title: "Dinner", kind: "food" },
       { time: "8:30 PM", title: "Social", kind: "activity" },
     ],
@@ -53,8 +55,9 @@ const DAYS: { id: string; label: string; events: ScheduleEvent[] }[] = [
       { time: "8:00 AM", title: "Hacking Ends", kind: "hacking" },
       { time: "8:30 AM", title: "Breakfast", kind: "food" },
       { time: "11:00 AM", title: "Project Expo + Judging", kind: "hacking" },
-      { time: "12:30 PM", title: "Lunch", kind: "food" },
-      { time: "1:30 PM", title: "Judging Round 2", kind: "hacking" },
+      { time: "1:00 PM", title: "Lunch", kind: "food" },
+      { time: "2:00 PM", title: "Judging Round 2", kind: "hacking" },
+      { time: "3:00 PM", title: "Final Deliberation", kind: "hacking" },
       { time: "4:00 PM", title: "Closing Ceremony", kind: "ceremony" },
     ],
   },
@@ -76,7 +79,7 @@ export function ScheduleContent() {
               type="button"
               aria-pressed={selected}
               onClick={() => setDayId(d.id)}
-              className={`rounded-xl border-4 px-5 py-2 font-[family-name:var(--font-heading)] text-2xl uppercase transition-colors md:px-8 md:text-3xl ${
+              className={`rounded-full border-4 px-5 py-2 font-[family-name:var(--font-heading)] text-2xl uppercase transition-colors md:px-8 md:text-3xl ${
                 selected
                   ? "border-arcade-pink bg-arcade-pink text-white"
                   : "border-arcade-violet bg-arcade-indigo text-arcade-yellow hover:border-arcade-pink"
@@ -99,7 +102,7 @@ export function ScheduleContent() {
               </span>
               <span className="flex flex-1 flex-wrap items-center justify-between gap-x-4 py-3 pr-4">
                 <span className="font-[family-name:var(--font-heading)] text-2xl text-white">{e.title}</span>
-                <span className={`font-[family-name:var(--font-body)] text-xs font-bold uppercase tracking-widest ${style.text}`}>
+                <span className={`font-[family-name:var(--font-body)] text-sm font-bold ${style.text}`}>
                   {style.label}
                 </span>
               </span>

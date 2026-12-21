@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CITY, DATES, VENUE } from "@/lib/constants";
+import { CITY, DATES, HACK_NAME, VENUE } from "@/lib/constants";
 import { getPublicImageUrl } from "@/lib/images";
 import MachineRoom from "@/components/arcade/MachineRoom";
 import { MLH_BADGE_HEIGHT, MLH_BADGE_RIGHT } from "@/components/MlhTrustBadge";
@@ -22,6 +22,10 @@ export default function HeroSection({ applyOpen }: Props) {
   return (
     // Everything is visible without scrolling: the machine room takes whatever height is left.
     <section className="relative flex h-dvh min-h-[560px] w-full flex-col overflow-hidden bg-arcade-bg pb-3 pt-28 lg:pt-[4.5rem]">
+      {/* The page's heading for screen readers and search engines: the logo and art are images */}
+      <h1 className="sr-only">
+        {HACK_NAME}: {DATES}, {VENUE}, {CITY}
+      </h1>
       <div className="mx-auto flex w-full max-w-6xl shrink-0 flex-col items-center px-4 text-center lg:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -33,7 +37,7 @@ export default function HeroSection({ applyOpen }: Props) {
           draggable={false}
         />
 
-        <p className="mt-1 font-[family-name:var(--font-body)] text-sm font-bold uppercase tracking-widest text-arcade-mint">
+        <p className="mt-1 font-[family-name:var(--font-body)] text-base font-bold text-arcade-mint">
           {DATES}
           <span aria-hidden="true" className="mx-3 text-arcade-pink">
             ◆
@@ -48,7 +52,7 @@ export default function HeroSection({ applyOpen }: Props) {
         <div className="mt-3 flex shrink-0 justify-center lg:hidden">
           <Link
             href="/portal"
-            className="rounded-lg bg-arcade-pink px-6 py-1.5 font-[family-name:var(--font-heading)] text-xl uppercase tracking-wider text-white shadow-[4px_4px_0_var(--color-arcade-yellow)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-arcade-mint"
+            className="rounded-full bg-arcade-pink px-6 py-1.5 font-[family-name:var(--font-heading)] text-xl uppercase tracking-wider text-white shadow-[4px_4px_0_var(--color-arcade-yellow)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-arcade-mint"
           >
             Apply now
           </Link>

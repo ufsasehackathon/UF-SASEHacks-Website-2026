@@ -19,7 +19,7 @@ export function TracksContent() {
           Coming soon
         </p>
         <p className="mt-3 font-[family-name:var(--font-body)] text-white/80 md:text-lg">
-          Tracks and prizes will be announced closer to the event.
+          Tracks and prizes will be announced closer to the event both here and @ufsasehacks on Instagram. Follow us to stay updated!
         </p>
       </div>
     );
@@ -31,7 +31,7 @@ export function TracksContent() {
         <li key={t.name} className="flex flex-col rounded-2xl border-4 border-arcade-violet bg-arcade-indigo p-6">
           <h3 className="font-[family-name:var(--font-heading)] text-3xl leading-tight text-arcade-mint">{t.name}</h3>
           {t.sponsor && (
-            <p className="mt-1 font-[family-name:var(--font-body)] text-sm font-bold uppercase tracking-wide text-arcade-yellow">
+            <p className="mt-1 font-[family-name:var(--font-body)] text-sm font-bold text-arcade-yellow">
               Sponsored by {t.sponsor}
             </p>
           )}
