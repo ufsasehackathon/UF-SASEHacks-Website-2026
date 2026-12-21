@@ -70,3 +70,10 @@ test("old ?screen= links redirect to the page", async ({ page }) => {
   await page.goto("/?screen=team");
   await expect(page).toHaveURL(/\/team$/);
 });
+
+test("the FAQ ends with the MLH Code of Conduct, and there's no footer", async ({ page }) => {
+  await page.goto("/faq");
+  await page.getByRole("button", { name: "Is there a code of conduct?" }).click();
+  await expect(page.getByRole("link", { name: "MLH Code of Conduct" })).toHaveAttribute("href", /MLH\/mlh-policies/);
+  await expect(page.locator("footer")).toHaveCount(0);
+});

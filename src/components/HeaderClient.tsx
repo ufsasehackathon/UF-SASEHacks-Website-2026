@@ -79,7 +79,8 @@ export default function HeaderClient({ user, dashboardHref }: HeaderClientProps)
     <header className="pointer-events-none fixed top-0 left-0 right-0 z-50 px-4 pt-4">
       <div className="pointer-events-auto relative mx-auto max-w-[95%] lg:max-w-[1400px] bg-arcade-indigo-deep/90 backdrop-blur rounded-full px-5 sm:px-8 py-1.5 flex items-center justify-between gap-3 shadow-md border-2 border-arcade-pink">
 
-        {besideMlhBadge && <MlhTrustBadge />}
+        {/* Hidden while the phone menu is open, so it never hangs over the menu */}
+        {besideMlhBadge && !mobileMenuOpen && <MlhTrustBadge />}
 
         <Link
           href="/"
@@ -109,7 +110,8 @@ export default function HeaderClient({ user, dashboardHref }: HeaderClientProps)
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="hidden xl:flex items-center gap-4 mr-2 border-r border-white/20 pr-4">
+          {/* The divider separates the socials from Login/Dashboard, which only exist with login on */}
+          <div className={`hidden xl:flex items-center gap-4 ${LOGIN_ENABLED ? "mr-2 border-r border-white/20 pr-4" : ""}`}>
             {socialLinks.map((social) => (
               <a
                 key={social.name}
