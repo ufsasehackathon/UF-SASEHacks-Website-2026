@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import type { MouseEvent } from "react"
 import { markZoomOut, requestZoom } from "./arcade/screenEvents"
 import { isMachineId, screenHref, type MachineId } from "@/lib/screens"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import SignOutButton from "./auth/SignOutButton"
 import { User } from "@supabase/supabase-js"
 import { LOGIN_ENABLED } from "@/lib/constants"
@@ -41,6 +41,21 @@ export default function HeaderClient({ user, dashboardHref }: HeaderClientProps)
     setMounted(true)
   }, [])
 
+  // The header stays mounted across pages, so close the phone menu on navigation (Back included)
+  // and on any press outside the header (e.g. tapping a cabinet behind the menu).
+  const headerRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    setMobileMenuOpen(false)
+  }, [pathname])
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const onPointerDown = (e: PointerEvent) => {
+      if (!headerRef.current?.contains(e.target as Node)) setMobileMenuOpen(false)
+    }
+    document.addEventListener("pointerdown", onPointerDown)
+    return () => document.removeEventListener("pointerdown", onPointerDown)
+  }, [mobileMenuOpen])
+
   // Each opens that cabinet's page; on the home page the arcade zooms into the cabinet first.
   // `mobileOnly`: Team is in the phone menu only (on desktop the team is part of About).
   const navLinks: { name: string; screen: MachineId; mobileOnly?: boolean }[] = [
@@ -70,7 +85,7 @@ export default function HeaderClient({ user, dashboardHref }: HeaderClientProps)
 
   // Fixed, so the nav stays on screen while scrolling. Clicks pass through around the pill.
   return (
-    <header className="pointer-events-none fixed top-0 left-0 right-0 z-50 px-4 pt-4">
+    <header ref={headerRef} className="pointer-events-none fixed top-0 left-0 right-0 z-50 px-4 pt-4">
       <div className="pointer-events-auto relative mx-auto max-w-[95%] lg:max-w-[1400px] bg-arcade-indigo-deep/90 backdrop-blur rounded-full px-5 sm:px-8 py-1.5 flex items-center justify-between gap-3 shadow-md border-2 border-arcade-pink">
 
         {/* Stays while the phone menu is open: the menu is drawn over the part that hangs below the pill */}
