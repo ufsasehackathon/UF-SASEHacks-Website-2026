@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 
 type Item = { id: string; question: string; answer: string };
 
@@ -23,7 +23,7 @@ function renderAnswer(text: string) {
         href={match[2]}
         target="_blank"
         rel="noreferrer"
-        className="font-medium text-[#560700] underline decoration-[#560700]/40 hover:decoration-[#560700] transition-colors"
+        className="font-bold text-arcade-mint underline decoration-arcade-mint/40 hover:decoration-arcade-mint transition-colors"
       >
         {match[1]}
       </a>
@@ -39,24 +39,15 @@ function renderAnswer(text: string) {
   return parts.length > 0 ? parts : text;
 }
 
-const colors = [
-  "bg-[#BFDCFF]",  // Light blue
-  "bg-[#D0FFCB]",  // Light green
-  "bg-[#FFE4B3]",  // Light peach
-  "bg-[#E6D4FF]",  // Light lavender
-];
-
 export default function FaqList({ items }: { items: Item[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-
-  const toggleItem = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
+  // The list can be on the page twice (FAQ section + FAQ cabinet screen), so ids need a prefix.
+  const uid = useId();
 
   if (!items?.length) {
     return (
-      <div className="bg-[#FFE4B3] rounded-3xl p-8 text-center">
-        <p className="font-[family-name:var(--font-body)] text-gray-800 text-lg">
+      <div className="rounded-2xl border-4 border-arcade-violet bg-arcade-indigo p-8 text-center">
+        <p className="font-[family-name:var(--font-body)] text-lg text-white/90">
           No FAQ items yet. Check back soon!
         </p>
       </div>
@@ -64,27 +55,31 @@ export default function FaqList({ items }: { items: Item[] }) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {items.map((item, index) => {
         const isOpen = openIndex === index;
-        const colorClass = colors[index % colors.length];
+        const panelId = `${uid}-answer-${index}`;
 
         return (
           <div
             key={item.id}
-            className={`${colorClass} rounded-3xl overflow-hidden shadow-lg border-4 border-transparent hover:border-[#560700] transition-all duration-300 ${
-              isOpen ? "border-[#560700]" : ""
+            className={`overflow-hidden rounded-2xl border-4 bg-arcade-indigo transition-colors ${
+              isOpen ? "border-arcade-pink" : "border-arcade-violet hover:border-arcade-pink"
             }`}
           >
             <button
-              onClick={() => toggleItem(index)}
-              className="w-full text-left p-6 md:p-8 flex items-center justify-between gap-4 group"
+              type="button"
+              onClick={() => setOpenIndex(isOpen ? null : index)}
+              aria-expanded={isOpen}
+              aria-controls={panelId}
+              className="flex w-full items-center justify-between gap-4 p-5 text-left md:p-6"
             >
-              <span className="font-[family-name:var(--font-heading)] text-[#560700] text-xl md:text-2xl flex-1">
+              <span className="flex-1 font-[family-name:var(--font-heading)] text-2xl text-arcade-yellow md:text-3xl">
                 {item.question}
               </span>
               <span
-                className={`text-[#560700] text-2xl md:text-3xl transition-transform duration-300 ${
+                aria-hidden="true"
+                className={`font-[family-name:var(--font-heading)] text-3xl text-arcade-mint transition-transform duration-300 ${
                   isOpen ? "rotate-45" : ""
                 }`}
               >
@@ -92,17 +87,18 @@ export default function FaqList({ items }: { items: Item[] }) {
               </span>
             </button>
 
+            {/* grid-rows 0fr -> 1fr animates to the answer's real height */}
             <div
-              className={`overflow-hidden transition-all duration-500 ease-in-out ${
-                isOpen ? "max-h-96" : "max-h-0"
+              id={panelId}
+              inert={!isOpen}
+              className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
+                isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
               }`}
             >
-              <div className="px-6 md:px-8 pb-6 md:pb-8">
-                <div className="pt-4 border-t-2 border-[#560700]/20">
-                  <p className="font-[family-name:var(--font-body)] text-gray-800 text-base md:text-lg leading-relaxed whitespace-pre-wrap">
-                    {renderAnswer(item.answer)}
-                  </p>
-                </div>
+              <div className="overflow-hidden">
+                <p className="mx-5 border-t-2 border-arcade-violet pb-5 pt-4 font-[family-name:var(--font-body)] text-base leading-relaxed text-white/90 whitespace-pre-wrap md:mx-6 md:pb-6 md:text-lg">
+                  {renderAnswer(item.answer)}
+                </p>
               </div>
             </div>
           </div>

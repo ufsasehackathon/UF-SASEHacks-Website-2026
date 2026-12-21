@@ -10,7 +10,7 @@ export default function SignOutButton() {
         await supabase.auth.signOut();
         window.location.href = "/portal";
       }}
-      className="px-5 py-1.5 rounded-full text-xs font-black border border-[#560700] text-[#560700] hover:bg-[#560700] hover:text-[#FFE4B3] transition-all uppercase"
+      className="px-5 py-1.5 rounded-full text-xs font-black border border-arcade-mint text-arcade-mint hover:bg-arcade-mint hover:text-arcade-bg transition-all uppercase"
     >
       Sign Out
     </button>

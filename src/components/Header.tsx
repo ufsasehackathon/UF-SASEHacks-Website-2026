@@ -1,22 +1,14 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCurrentRole } from "@/lib/session";
+import { ROLE_HOME } from "@/lib/roles";
+import { LOGIN_ENABLED } from "@/lib/constants";
 import HeaderClient from "./HeaderClient";
 
 export default async function Header() {
-    const supabase = await createSupabaseServerClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    // Login closed: no Dashboard/Sign Out, even for someone with an old session (the dashboards are blocked).
+    if (!LOGIN_ENABLED) return <HeaderClient user={null} dashboardHref={null} />;
 
-    let showDashboard = false;
-    if (user) {
-        const { data: profile } = await supabase
-            .from("profiles")
-            .select("first_name,last_name,full_name,school")
-            .eq("id", user.id)
-            .maybeSingle();
+    const { user, role } = await getCurrentRole();
 
-        const hasCompleteName = (profile?.first_name && profile?.last_name) || profile?.full_name;
-        showDashboard = !!(hasCompleteName && profile?.school);
-    }
-
-    // pass the user data to the client component
-    return <HeaderClient user={user} showDashboard={showDashboard} />;
+    // One "Dashboard" link to the role's home: /staff, /judge or /portal
+    return <HeaderClient user={user} dashboardHref={role ? ROLE_HOME[role] : null} />;
 }

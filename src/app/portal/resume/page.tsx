@@ -2,6 +2,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getSignedResumeUrl, uploadResume } from "./actions";
 import ResumeUploader from "@/components/resume/ResumeUploader";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export default async function ResumePage() {
   const supabase = await createSupabaseServerClient();
@@ -11,7 +12,9 @@ export default async function ResumePage() {
     .from("registrations")
     .select("editing_locked, resume_url, resume_updated_at")
     .eq("user_id", user?.id ?? "")
-    .single();
+    .maybeSingle();
+  // The application form handles the first resume upload
+  if (!reg) redirect("/portal");
 
   const locked = reg?.editing_locked ?? false;
   const hasResume = !!reg?.resume_url;
@@ -131,7 +134,7 @@ export default async function ResumePage() {
             </h2>
             <ResumeUploader action={uploadResume} disabled={locked} />
             <p className="mt-4 font-[family-name:var(--font-body)] text-xs text-gray-500">
-              PDFs only, max 10 MB. Your file is stored privately at <code className="bg-gray-100 px-1 py-0.5 rounded">resumes/{user?.id}/resume.pdf</code>.
+              PDFs only, max 4 MB. Your file is stored privately at <code className="bg-gray-100 px-1 py-0.5 rounded">resumes/{user?.id}/resume.pdf</code>.
             </p>
           </div>
         </div>
