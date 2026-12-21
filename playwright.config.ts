@@ -24,7 +24,7 @@ function serverEnv(flags: "true" | "false", distDir: string) {
     RESEND_API_KEY: "",
     EMAIL_FROM: "",
     EMAIL_REPLY_TO: "",
-    GOOGLE_FAQ_DOC_ID: "",
+    GOOGLE_FAQ_SHEET_ID: "",
     NEXT_DIST_DIR: distDir,
     NEXT_TELEMETRY_DISABLED: "1",
   };

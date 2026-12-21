@@ -55,10 +55,10 @@ describe('statusEmail("accepted")', () => {
 });
 
 describe('statusEmail("rejected")', () => {
-  it("links the mailing list", () => {
+  it("has no mailing list link (there's no signup anymore)", () => {
     const email = statusEmail("rejected", { firstName: "Ada" })!;
     expect(email.subject).toContain(HACK_NAME);
-    expect(email.html).toContain(`${SITE_URL}/#mailing-list`);
+    expect(email.html).not.toContain("mailing-list");
   });
 
   it("escapes the first name", () => {

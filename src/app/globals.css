@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+/* Official SASEHacks palette, sampled from the machine-room and cabinet-logo art.
+   Use these (bg-arcade-bg, text-arcade-mint, border-arcade-pink, ...) for anything new. */
+@theme {
+  --color-arcade-bg: #000040;
+  --color-arcade-indigo: #2f04ac;
+  --color-arcade-indigo-deep: #210081;
+  --color-arcade-violet: #632ffa;
+  --color-arcade-electric: #430ce1;
+  --color-arcade-mint: #71f3e3;
+  --color-arcade-pink: #e83471;
+  --color-arcade-yellow: #f8d26e;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #0a0a0a;
@@ -11,4 +24,51 @@ html, body {
   font-family:
     ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue",
     Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+/* CRT screen: faint scanlines over the content plus a soft mint glow at the edges. */
+.crt {
+  position: relative;
+  box-shadow:
+    inset 0 0 80px rgb(113 243 227 / 0.12),
+    0 0 40px rgb(113 243 227 / 0.35);
+}
+.crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0) 0,
+    rgb(0 0 0 / 0) 2px,
+    rgb(0 0 0 / 0.18) 3px
+  );
+}
+
+/* Cabinet hover/focus (MachineRoom): the link is the clipped hit area; its next sibling is the
+   cabinet's layer. Every layer is always drawn, back to front, so a lit-up cabinet
+   stays behind whatever stands in front of it. Hover/focus only adds the brightness and glow. */
+.cabinet-layer {
+  transition: filter 180ms ease;
+}
+.cabinet-link:hover + .cabinet-layer,
+.cabinet-link:focus-visible + .cabinet-layer {
+  filter:
+    brightness(1.25)
+    drop-shadow(0 0 6px rgb(113 243 227 / 0.7))
+    drop-shadow(0 0 16px rgb(232 52 113 / 0.5));
+}
+
+/* A cabinet's page (ScreenPage) fading in after the arcade's zoom. */
+@keyframes screen-power-on {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.screen-enter {
+  animation: screen-power-on 350ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen-enter { animation: none; }
 }

@@ -1,4 +1,4 @@
-import { HACK_NAME, DATES, VENUE, CITY, DISCORD_INVITE, SITE_URL, DECISIONS_BY } from "@/lib/constants";
+import { HACK_NAME, DATES, VENUE, CITY, SITE_URL, DECISIONS_BY } from "@/lib/constants";
 
 // Sent through Resend's HTTP API (https://resend.com/docs/api-reference/emails/send-batch-emails).
 // Env: RESEND_API_KEY, EMAIL_FROM (e.g. "SASEHacks <team@sasehacks.com>", on a domain verified
@@ -66,15 +66,12 @@ ${button(portal, "RSVP in the portal")}`),
       return {
         subject: `Your ${HACK_NAME} application`,
         html: layout(ctx.firstName, `<p>Thank you for applying to ${HACK_NAME}. Unfortunately, we couldn't offer you a spot this year.</p>
-<p>We'd love to see you apply again. Join our mailing list to hear when applications open.</p>
-${button(`${SITE_URL}/#mailing-list`, "Join the mailing list")}`),
+<p>We'd love to see you apply again next year.</p>`),
       };
     case "confirmed":
       return {
         subject: `You're confirmed for ${HACK_NAME}`,
         html: layout(ctx.firstName, `<p>You're all set! We'll see you ${DATES} at ${VENUE} in ${CITY}.</p>
-<p>Event updates and announcements happen in our Discord, so make sure you've joined.</p>
-${button(DISCORD_INVITE, "Join the Discord")}
 <p>If your plans change, please release your spot in the portal so someone on the waitlist can go.</p>`),
       };
     case "declined":

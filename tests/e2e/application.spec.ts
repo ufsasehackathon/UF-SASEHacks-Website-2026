@@ -131,8 +131,6 @@ for (const [status, title] of [
     await signIn(context, user, baseURL!);
     await page.goto("/portal");
     await expect(page.getByText(title)).toBeVisible();
-    const mailingList = page.getByRole("link", { name: "Join the mailing list for next year" });
-    if (status === "declined" || status === "rejected") await expect(mailingList).toHaveAttribute("href", "/#mailing-list");
-    else await expect(mailingList).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /mailing list/i })).toHaveCount(0);
   });
 }

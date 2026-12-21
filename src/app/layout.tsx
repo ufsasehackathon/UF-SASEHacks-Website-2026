@@ -51,23 +51,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`${jersey20.variable} ${inconsolata.variable}`}>
         <Header />
         <main>{children}</main>
-        <footer className="bg-[#ebb8ce] border-t-4 border-[#ffffff]">
+        <footer className="bg-arcade-indigo-deep border-t-4 border-arcade-pink">
           <div className="mx-auto max-w-screen-xl px-4 py-8">
             <div className="text-center space-y-4">
-              <h3 className="font-[family-name:var(--font-heading)] text-[#560700] text-2xl md:text-3xl">
+              <h3 className="font-[family-name:var(--font-heading)] text-arcade-yellow text-2xl md:text-3xl">
                 SASEHacks
               </h3>
-              <p className="font-[family-name:var(--font-body)] text-[#560700]/60 text-md md:text-lg">
+              <p className="font-[family-name:var(--font-body)] text-white/70 text-md md:text-lg">
                 Made with ❤️ by the SASEHacks Team
               </p>
-              <p className="font-[family-name:var(--font-body)] text-[#560700]/60 text-md md:text-lg">
+              <p className="font-[family-name:var(--font-body)] text-white/70 text-md md:text-lg">
                 © 2027
               </p>
               <a
                 href="https://github.com/MLH/mlh-policies/blob/main/code-of-conduct.md"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-[family-name:var(--font-body)] text-[#560700] text-xs md:text-sm underline underline-offset-2"
+                className="font-[family-name:var(--font-body)] text-arcade-mint text-xs md:text-sm underline underline-offset-2"
               >
                 MLH Code of Conduct
               </a>
