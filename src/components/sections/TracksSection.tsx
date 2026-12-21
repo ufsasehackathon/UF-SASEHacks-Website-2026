@@ -19,7 +19,7 @@ export function TracksContent() {
           Coming soon
         </p>
         <p className="mt-3 font-[family-name:var(--font-body)] text-white/80 md:text-lg">
-          Tracks and prizes will be announced closer to the event.
+          Tracks and prizes will be announced closer to the event both here and @ufsasehacks on Instagram. Follow us to stay updated!
         </p>
       </div>
     );

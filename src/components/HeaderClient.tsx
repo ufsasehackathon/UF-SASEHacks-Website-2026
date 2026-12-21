@@ -3,8 +3,8 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { MouseEvent } from "react"
-import { requestZoom } from "./arcade/screenEvents"
-import { screenHref, type MachineId } from "@/lib/screens"
+import { markZoomOut, requestZoom } from "./arcade/screenEvents"
+import { isMachineId, screenHref, type MachineId } from "@/lib/screens"
 import { useState, useEffect } from "react"
 import SignOutButton from "./auth/SignOutButton"
 import { User } from "@supabase/supabase-js"
@@ -23,9 +23,17 @@ interface HeaderClientProps {
 }
 
 export default function HeaderClient({ user, dashboardHref }: HeaderClientProps) {
-  // The home page has the MLH trust badge at the pill's left end: the logo link starts after it.
-  const onHome = usePathname() === "/"
-  const besideMlhBadge = onHome
+  const pathname = usePathname()
+  const onHome = pathname === "/"
+  // On a cabinet's page (/about, /tracks, ...): the logo goes home like "Back to arcade", zooming out of it.
+  const cabinetPage = pathname.slice(1)
+  const onLogoClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+    if (isMachineId(cabinetPage)) markZoomOut(cabinetPage)
+  }
+  // The home page and the cabinets' pages have the MLH trust badge at the pill's left end: the logo
+  // link starts after it.
+  const besideMlhBadge = onHome || isMachineId(cabinetPage)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
 
@@ -70,6 +78,7 @@ export default function HeaderClient({ user, dashboardHref }: HeaderClientProps)
 
         <Link
           href="/"
+          onClick={onLogoClick}
           className="flex shrink-0 hover:opacity-80 transition-opacity"
           style={besideMlhBadge ? { marginLeft: MLH_LOGO_OFFSET } : undefined}
         >

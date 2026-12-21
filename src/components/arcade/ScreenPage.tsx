@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { MachineId } from "@/lib/screens";
 import BackToArcade from "./BackToArcade";
+import { MLH_BADGE_HEIGHT } from "@/components/MlhTrustBadge";
 
 /**
  * A cabinet's page, drawn as that cabinet's screen: a marquee with the title, then the content on
@@ -11,7 +12,11 @@ export default function ScreenPage({ id, title, children }: { id: MachineId; tit
   return (
     // Only the content fades in: the navy background is there from the first frame, so the
     // (white) page background never shows through after the arcade's zoom.
-    <div className="min-h-dvh bg-arcade-bg px-3 pb-12 pt-24 sm:px-6 md:pt-28">
+    // The header's MLH badge hangs over the top-left: the page starts below it.
+    <div
+      className="min-h-dvh bg-arcade-bg px-3 pb-12 sm:px-6"
+      style={{ paddingTop: `calc(${MLH_BADGE_HEIGHT} + 1rem)` }}
+    >
       <div className="screen-enter mx-auto max-w-6xl">
         <div className="mb-4">
           <BackToArcade from={id} />

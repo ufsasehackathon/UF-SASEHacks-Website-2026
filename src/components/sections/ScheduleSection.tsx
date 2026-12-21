@@ -3,7 +3,7 @@
 import { useState } from "react";
 import ArcadeSection from "./ArcadeSection";
 
-type Kind = "food" | "ceremony" | "hacking" | "activity";
+type Kind = "food" | "ceremony" | "hacking" | "activity" | "event";
 
 type ScheduleEvent = {
   time: string;
@@ -17,6 +17,7 @@ const KIND_STYLE: Record<Kind, { label: string; bar: string; text: string }> = {
   ceremony: { label: "Ceremony", bar: "bg-arcade-mint", text: "text-arcade-mint" },
   hacking: { label: "Hacking", bar: "bg-arcade-pink", text: "text-arcade-pink" },
   activity: { label: "Activity", bar: "bg-arcade-violet", text: "text-[#a98bff]" },
+  event: { label: "Event", bar: "bg-[#6fa8ff]", text: "text-[#6fa8ff]" },
 };
 
 const DAYS: { id: string; label: string; events: ScheduleEvent[] }[] = [
@@ -40,7 +41,7 @@ const DAYS: { id: string; label: string; events: ScheduleEvent[] }[] = [
       { time: "11:00 AM", title: "Workshop 2", kind: "activity" },
       { time: "12:00 PM", title: "Lunch", kind: "food" },
       { time: "1:00 PM", title: "Workshop 3", kind: "activity" },
-      { time: "2:00 PM", title: "Career Fair", kind: "ceremony" },
+      { time: "2:00 PM", title: "Career Fair", kind: "event" },
       { time: "5:00 PM", title: "Workshop 4", kind: "activity" },
       { time: "7:00 PM", title: "Dinner", kind: "food" },
       { time: "8:30 PM", title: "Social", kind: "activity" },

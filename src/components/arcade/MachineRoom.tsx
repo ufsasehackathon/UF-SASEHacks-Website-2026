@@ -44,16 +44,26 @@ function maskedBox(scene: Scene, box: [number, number, number, number], mask: st
   };
 }
 
+/** The rolling band's height, as a share of the rows it rolls over. */
+const BAND = 0.35;
+
 /**
- * A screen's rows as top/height percentages of its cabinet's cutout box, grown by a tenth of the
- * screen's height on each side (the hand-measured `screen` can be a little smaller than the drawn one).
+ * The rolling band's box: it starts at the top of the screen's rows (as a percentage of its
+ * cabinet's cutout box), grown by a tenth of the screen's height on each side (the hand-measured
+ * `screen` can be a little smaller than the drawn one), and is BAND of those rows tall. It moves
+ * with a transform (`--roll-end`: how far, in band heights, to clear the bottom), so rolling
+ * never repaints.
  */
-function screenRows(cutout: [number, number, number, number], screen: [number, number, number, number]) {
+function bandBox(cutout: [number, number, number, number], screen: [number, number, number, number]) {
   const h = cutout[3] - cutout[1];
   const pad = (screen[3] - screen[1]) * 0.1;
   const top = Math.max(0, screen[1] - pad - cutout[1]);
   const bottom = Math.min(h, screen[3] + pad - cutout[1]);
-  return { top: `${((top / h) * 100).toFixed(3)}%`, height: `${(((bottom - top) / h) * 100).toFixed(3)}%` };
+  return {
+    top: `${((top / h) * 100).toFixed(3)}%`,
+    height: `${((((bottom - top) * BAND) / h) * 100).toFixed(3)}%`,
+    "--roll-end": `${(100 / BAND).toFixed(1)}%`,
+  } as CSSProperties;
 }
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -92,6 +102,8 @@ export default function MachineRoom({ applyOpen, desktopAvoid }: Props) {
   const mobileRef = useRef<HTMLDivElement>(null);
   const desktopRef = useRef<HTMLDivElement>(null);
   const [zooming, setZooming] = useState(false);
+  /** The flicker overlays are hidden while zooming: scaled up, they're costly to draw every frame. */
+  const [flickerOff, setFlickerOff] = useState(false);
   const busyRef = useRef(false);
   const [fade, setFade] = useState({ opacity: 0, ms: 0, delay: 0 });
 
@@ -126,6 +138,7 @@ export default function MachineRoom({ applyOpen, desktopAvoid }: Props) {
       }
       busyRef.current = true;
       setZooming(true);
+      setFlickerOff(true);
       window.scrollTo({ top: 0 });
       if (!setZoom(id, ZOOM_MS)) {
         router.push(href);
@@ -156,6 +169,7 @@ export default function MachineRoom({ applyOpen, desktopAvoid }: Props) {
     window.scrollTo({ top: 0 });
     if (!setZoom(from, 0)) return;
     setFade({ opacity: 1, ms: 0, delay: 0 });
+    setFlickerOff(true);
     // Next frames: let the zoomed-in state paint, then animate back. Not cancelled on cleanup:
     // React's dev mode runs this effect twice, and the second run no longer finds the key.
     requestAnimationFrame(() =>
@@ -166,6 +180,7 @@ export default function MachineRoom({ applyOpen, desktopAvoid }: Props) {
           el.style.transform = "";
         }
         setFade({ opacity: 0, ms: FADE_MS, delay: 0 });
+        window.setTimeout(() => setFlickerOff(false), ZOOM_MS);
       }),
     );
   }, [setZoom]);
@@ -185,7 +200,7 @@ export default function MachineRoom({ applyOpen, desktopAvoid }: Props) {
   };
 
   return (
-    <div className={`flex w-full flex-1 flex-col ${zooming ? "pointer-events-none" : ""}`}>
+    <div className={`flex w-full flex-1 flex-col ${zooming ? "pointer-events-none" : ""} ${flickerOff ? "flicker-off" : ""}`}>
       {/* The art is the first thing on screen: fetch it early, at high priority. Each scene's
           preload only matches its own widths (the same lg split as the classes below), so the
           hidden scene's art still never loads; its <img> stays lazy for that reason. */}
@@ -294,7 +309,7 @@ const SceneArt = forwardRef<
               {/* Next sibling of the link: lights up on its hover/focus (globals.css) */}
               {cutout(c)}
               {/* The screen flickers, each cabinet on its own rhythm (globals.css .screen-flicker).
-                  The mask is on the cutout's box; the rolling band covers the screen's rows. */}
+                  The mask is on the cutout's box; the rolling band crosses the screen's rows. */}
               <div
                 aria-hidden="true"
                 className="screen-flicker pointer-events-none absolute"
@@ -307,7 +322,7 @@ const SceneArt = forwardRef<
                 <div
                   className="screen-roll absolute inset-x-0"
                   style={{
-                    ...screenRows(c.cutout, c.screen),
+                    ...bandBox(c.cutout, c.screen),
                     animationDuration: `${7 + depth * 0.9}s`,
                     animationDelay: `${-depth * 2.3}s`,
                   }}
