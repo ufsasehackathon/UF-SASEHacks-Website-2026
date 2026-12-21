@@ -25,8 +25,17 @@ export type Scene = {
   keepRows?: [number, number];
   /** Top-left corner (row, column) of the title drawn in the art, kept clear of the MLH badge (see sceneLayout) */
   title?: { row: number; col: number };
-  /** `screen`: the cabinet's screen [x1, y1, x2, y2], what the zoom fills the window with */
-  cabinets: (Hotspot & { id: MachineId; screen: [number, number, number, number] })[];
+  /**
+   * The title's box [x1, y1, x2, y2] and its mask (letters + glow), for the title's neon flicker.
+   * Built by scripts/arcade-flicker-masks.py, which prints the box.
+   */
+  titleGlow?: { box: [number, number, number, number]; mask: string };
+  /**
+   * `screen`: the cabinet's screen [x1, y1, x2, y2], what the zoom fills the window with.
+   * `screenMask`: the screen's face (out to its drawn edge) on the `cutout` box's canvas
+   * (scripts/arcade-flicker-masks.py), for its flicker.
+   */
+  cabinets: (Hotspot & { id: MachineId; screen: [number, number, number, number]; screenMask: string })[];
   /** The "Apply now" sign (desktop art), shown only while applications are open */
   applySign?: Hotspot;
 };
@@ -81,7 +90,11 @@ export const MOBILE_SCENE: Scene = {
       cutout: [1686, 672, 2401, 1801],
       outline: [[2308, 1802], [2284, 1802], [2258, 1784], [2246, 1752], [2258, 1716], [2236, 1702], [2124, 1750], [2114, 1728], [2146, 1712], [2066, 1656], [2064, 1590], [2024, 1590], [1996, 1570], [1940, 1602], [1892, 1602], [1874, 1588], [1850, 1544], [1854, 1520], [1904, 1510], [1954, 1468], [1972, 1434], [1880, 1466], [1752, 1486], [1744, 1498], [1710, 1480], [1694, 1380], [1678, 1348], [1742, 1164], [1820, 738], [1864, 774], [2080, 742], [2164, 722], [2182, 672], [2196, 666], [2374, 792], [2318, 944], [2252, 918], [2242, 924], [2234, 1020], [2272, 1010], [2286, 1024], [2280, 1066], [2390, 1108], [2370, 1136], [2402, 1236], [2376, 1242], [2334, 1296], [2332, 1346], [2288, 1326], [2254, 1360], [2178, 1528], [2216, 1586], [2244, 1586], [2278, 1620], [2302, 1664], [2306, 1708], [2342, 1732], [2342, 1776]],
     },
-  ].map((c) => ({ ...c, src: getPublicImageUrl(`/home/cabinets/${c.id}.webp`) })) as Scene["cabinets"],
+  ].map((c) => ({
+    ...c,
+    src: getPublicImageUrl(`/home/cabinets/${c.id}.webp`),
+    screenMask: getPublicImageUrl(`/home/cabinets/screen-${c.id}.webp`),
+  })) as Scene["cabinets"],
 };
 
 /**
@@ -100,6 +113,7 @@ export const DESKTOP_SCENE: Scene = {
   // Keeps the sign, the title and every cabinet's screen and controls.
   keepRows: [200, 1460],
   title: { row: 270, col: 135 },
+  titleGlow: { box: [100, 243, 1235, 505], mask: desktop("title-mask") },
   // back to front
   cabinets: [
     {
@@ -133,7 +147,7 @@ export const DESKTOP_SCENE: Scene = {
       cutout: [7, 615, 601, 1752],
       outline: [[108, 1754], [94, 1748], [2, 1584], [18, 672], [68, 686], [412, 634], [420, 610], [592, 666], [602, 672], [598, 812], [554, 804], [566, 1120], [590, 1140], [590, 1236], [554, 1256], [550, 1516]],
     },
-  ].map((c) => ({ ...c, src: desktop(c.id) })) as Scene["cabinets"],
+  ].map((c) => ({ ...c, src: desktop(c.id), screenMask: desktop(`screen-${c.id}`) })) as Scene["cabinets"],
   applySign: {
     src: desktop("apply"),
     cutout: [1551, 218, 2023, 471],

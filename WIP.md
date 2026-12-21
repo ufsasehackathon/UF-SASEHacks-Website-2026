@@ -136,6 +136,7 @@ Found while writing the tests (not fixed; the tests check what the DB ends up wi
   - [ ] Sponsor email: the old section showed `ufsase.hackathon@gmail.com` but copied/mailed `ufsase.evp@gmail.com`. It now uses `ufsase.hackathon@gmail.com` everywhere (`SPONSOR_EMAIL` in `SponsorsSection.tsx`); confirm which is right.
   - [ ] Sponsors and Team still show last year's sponsors/organizers; update for 2027. Tracks show "Coming soon" until `TRACKS` in `TracksSection.tsx` is filled.
   - [ ] The portal, login and staff pages still use last year's pink/maroon colors (the header is already in the new palette; there is no footer anymore).
+  - [ ] Trying out: subtle flicker on the home page (cabinet screens get CRT scanlines with a rolling band and the odd stutter; the desktop art's SASEHACKS title dims for a few frames every 7 s; the phone logo doesn't flicker; off with reduced motion). Masks come from `scripts/arcade-flicker-masks.py`. Checked by screenshots at 1440×900 and 390×844; tune the strength/timing in `globals.css` if it's too much or too little.
   - [x] New favicon (gator with controller): `src/app/favicon.ico`, `icon.png`, `apple-icon.png`.
   - [ ] Old section art in `public/images/{about,track,schedule,sponsor,faq}` and `public/images/teams/elements` is no longer used; delete it once nobody wants it back.
 - Roadmap items (judge scoring + results, staff stats, full hacker list, schedule view, workshop events + QR self check-in, teams, run-of-show): see CLAUDE.md.

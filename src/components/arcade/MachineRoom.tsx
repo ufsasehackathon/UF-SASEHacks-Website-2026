@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { MACHINES, MACHINE_IDS, isMachineId, screenHref, type MachineId } from "@/lib/screens";
 import { preload } from "react-dom";
 import { ZOOM_EVENT, ZOOM_OUT_KEY } from "./screenEvents";
@@ -29,6 +29,32 @@ type CabinetClick = (e: MouseEvent<HTMLAnchorElement>, id: MachineId) => void;
 /** How long the zoom into a cabinet's screen takes, and when the fade to the page starts. */
 const ZOOM_MS = 700;
 const FADE_MS = 250;
+
+/** Positions a box over part of the scene and shapes it with a mask image (the flicker overlays). */
+function maskedBox(scene: Scene, box: [number, number, number, number], mask: string): CSSProperties {
+  const url = `url(${mask})`;
+  return {
+    ...cutoutBox(scene, box),
+    maskImage: url,
+    WebkitMaskImage: url,
+    maskSize: "100% 100%",
+    WebkitMaskSize: "100% 100%",
+    maskRepeat: "no-repeat",
+    WebkitMaskRepeat: "no-repeat",
+  };
+}
+
+/**
+ * A screen's rows as top/height percentages of its cabinet's cutout box, grown by a tenth of the
+ * screen's height on each side (the hand-measured `screen` can be a little smaller than the drawn one).
+ */
+function screenRows(cutout: [number, number, number, number], screen: [number, number, number, number]) {
+  const h = cutout[3] - cutout[1];
+  const pad = (screen[3] - screen[1]) * 0.1;
+  const top = Math.max(0, screen[1] - pad - cutout[1]);
+  const bottom = Math.min(h, screen[3] + pad - cutout[1]);
+  return { top: `${((top / h) * 100).toFixed(3)}%`, height: `${(((bottom - top) / h) * 100).toFixed(3)}%` };
+}
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -239,6 +265,15 @@ const SceneArt = forwardRef<
           draggable={false}
         />
 
+        {/* The title's neon flickers now and then (globals.css .title-flicker) */}
+        {scene.titleGlow && (
+          <div
+            aria-hidden="true"
+            className="title-flicker pointer-events-none absolute"
+            style={maskedBox(scene, scene.titleGlow.box, scene.titleGlow.mask)}
+          />
+        )}
+
         {/* In reading order (About, Tracks, ...) so Tab goes left to right; z-index is the depth
             (scene.cabinets is back to front), so a cabinet in front still covers, and wins clicks
             over, the one behind it. */}
@@ -258,6 +293,26 @@ const SceneArt = forwardRef<
               />
               {/* Next sibling of the link: lights up on its hover/focus (globals.css) */}
               {cutout(c)}
+              {/* The screen flickers, each cabinet on its own rhythm (globals.css .screen-flicker).
+                  The mask is on the cutout's box; the rolling band covers the screen's rows. */}
+              <div
+                aria-hidden="true"
+                className="screen-flicker pointer-events-none absolute"
+                style={{
+                  ...maskedBox(scene, c.cutout, c.screenMask),
+                  animationDuration: `${5 + depth * 1.3}s`,
+                  animationDelay: `${-depth * 1.7}s`,
+                }}
+              >
+                <div
+                  className="screen-roll absolute inset-x-0"
+                  style={{
+                    ...screenRows(c.cutout, c.screen),
+                    animationDuration: `${7 + depth * 0.9}s`,
+                    animationDelay: `${-depth * 2.3}s`,
+                  }}
+                />
+              </div>
             </div>,
           ];
         })}

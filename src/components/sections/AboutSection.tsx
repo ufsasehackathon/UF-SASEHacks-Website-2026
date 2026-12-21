@@ -40,7 +40,7 @@ export function AboutContent() {
           <h2
             className={`${heading} text-5xl leading-[0.9] text-arcade-yellow [text-shadow:4px_4px_0_var(--color-arcade-pink)] sm:text-6xl xl:text-7xl`}
           >
-            Build something real in 36 hours.
+            Three days to make the thing you keep talking about
           </h2>
           <p className={`${body} mt-6 max-w-[34rem] text-lg leading-relaxed text-white/90 md:text-xl`}>
             SASEHacks is a hackathon where students team up to design, build and present a project
