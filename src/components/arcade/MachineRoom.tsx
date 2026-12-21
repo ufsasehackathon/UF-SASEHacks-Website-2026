@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { MACHINES, MACHINE_IDS, isMachineId, screenHref, type MachineId } from "@/lib/screens";
+import { preload } from "react-dom";
 import { ZOOM_EVENT, ZOOM_OUT_KEY } from "./screenEvents";
 import {
   DESKTOP_SCENE,
@@ -159,6 +160,11 @@ export default function MachineRoom({ applyOpen, desktopAvoid }: Props) {
 
   return (
     <div className={`flex w-full flex-1 flex-col ${zooming ? "pointer-events-none" : ""}`}>
+      {/* The art is the first thing on screen: fetch it early, at high priority. Each scene's
+          preload only matches its own widths (the same lg split as the classes below), so the
+          hidden scene's art still never loads; its <img> stays lazy for that reason. */}
+      {preloadScene(MOBILE_SCENE.image, "(max-width: 1023.98px)")}
+      {preloadScene(DESKTOP_SCENE.image, "(min-width: 1024px)")}
       <SceneArt ref={mobileRef} scene={MOBILE_SCENE} onCabinetClick={onCabinetClick} className="lg:hidden" />
       <SceneArt
         ref={desktopRef}
@@ -183,6 +189,12 @@ export default function MachineRoom({ applyOpen, desktopAvoid }: Props) {
  * (the cabinet's bounding box clipped to its outline) and its cutout, the artist's layer for that
  * cabinet, drawn on top in depth order so overlaps stay right; it lights up on hover/focus.
  */
+/** Adds a <link rel="preload"> for a scene's art that only applies at `media`. Renders nothing. */
+function preloadScene(href: string, media: string) {
+  preload(href, { as: "image", fetchPriority: "high", media });
+  return null;
+}
+
 const SceneArt = forwardRef<
   HTMLDivElement,
   {

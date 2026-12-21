@@ -37,7 +37,7 @@ export default function HeroSection({ applyOpen }: Props) {
           draggable={false}
         />
 
-        <p className="mt-1 font-[family-name:var(--font-body)] text-sm font-bold uppercase tracking-widest text-arcade-mint">
+        <p className="mt-1 font-[family-name:var(--font-body)] text-base font-bold text-arcade-mint">
           {DATES}
           <span aria-hidden="true" className="mx-3 text-arcade-pink">
             ◆
@@ -52,7 +52,7 @@ export default function HeroSection({ applyOpen }: Props) {
         <div className="mt-3 flex shrink-0 justify-center lg:hidden">
           <Link
             href="/portal"
-            className="rounded-lg bg-arcade-pink px-6 py-1.5 font-[family-name:var(--font-heading)] text-xl uppercase tracking-wider text-white shadow-[4px_4px_0_var(--color-arcade-yellow)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-arcade-mint"
+            className="rounded-full bg-arcade-pink px-6 py-1.5 font-[family-name:var(--font-heading)] text-xl uppercase tracking-wider text-white shadow-[4px_4px_0_var(--color-arcade-yellow)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-arcade-mint"
           >
             Apply now
           </Link>

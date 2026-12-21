@@ -31,7 +31,7 @@ export function TracksContent() {
         <li key={t.name} className="flex flex-col rounded-2xl border-4 border-arcade-violet bg-arcade-indigo p-6">
           <h3 className="font-[family-name:var(--font-heading)] text-3xl leading-tight text-arcade-mint">{t.name}</h3>
           {t.sponsor && (
-            <p className="mt-1 font-[family-name:var(--font-body)] text-sm font-bold uppercase tracking-wide text-arcade-yellow">
+            <p className="mt-1 font-[family-name:var(--font-body)] text-sm font-bold text-arcade-yellow">
               Sponsored by {t.sponsor}
             </p>
           )}

@@ -11,24 +11,10 @@ import { User } from "@supabase/supabase-js"
 import { LOGIN_ENABLED } from "@/lib/constants"
 import MlhTrustBadge, { MLH_LOGO_OFFSET } from "./MlhTrustBadge"
 import { getPublicImageUrl } from "@/lib/images"
+import { Close, Instagram, Menu } from "pixelarticons/react"
 
-const MenuIcon = ({ size = 24 }: { size?: number }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" />
-  </svg>
-)
-
-const XIcon = ({ size = 24 }: { size?: number }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M18 6 6 18" /><path d="m6 6 12 12" />
-  </svg>
-)
-
-const InstagramIcon = ({ size = 18 }: { size?: number }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-  </svg>
-)
+// Pixel-art icons (24px grid): only crisp at multiples of 24 px.
+const ICON_SIZE = 24
 
 interface HeaderClientProps {
   user: User | null
@@ -70,7 +56,7 @@ export default function HeaderClient({ user, dashboardHref }: HeaderClientProps)
     {
       name: "Instagram",
       href: "https://www.instagram.com/ufsasehacks/",
-      icon: <InstagramIcon />
+      icon: <Instagram width={ICON_SIZE} height={ICON_SIZE} aria-hidden />
     },
   ]
 
@@ -79,8 +65,8 @@ export default function HeaderClient({ user, dashboardHref }: HeaderClientProps)
     <header className="pointer-events-none fixed top-0 left-0 right-0 z-50 px-4 pt-4">
       <div className="pointer-events-auto relative mx-auto max-w-[95%] lg:max-w-[1400px] bg-arcade-indigo-deep/90 backdrop-blur rounded-full px-5 sm:px-8 py-1.5 flex items-center justify-between gap-3 shadow-md border-2 border-arcade-pink">
 
-        {/* Hidden while the phone menu is open, so it never hangs over the menu */}
-        {besideMlhBadge && !mobileMenuOpen && <MlhTrustBadge />}
+        {/* Stays while the phone menu is open: the menu is drawn over the part that hangs below the pill */}
+        {besideMlhBadge && <MlhTrustBadge />}
 
         <Link
           href="/"
@@ -101,9 +87,9 @@ export default function HeaderClient({ user, dashboardHref }: HeaderClientProps)
           />
         </Link>
 
-        <nav className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-6 xl:gap-8 text-xs font-bold">
+        <nav className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-6 xl:gap-8 font-[family-name:var(--font-heading)] text-xl leading-none">
           {navLinks.filter((link) => !link.mobileOnly).map((link) => (
-            <Link key={link.name} href={screenHref(link.screen)} onClick={(e) => onNavClick(e, link.screen, false)} className="text-white hover:text-arcade-mint transition-colors uppercase tracking-widest">
+            <Link key={link.name} href={screenHref(link.screen)} onClick={(e) => onNavClick(e, link.screen, false)} className="text-white hover:text-arcade-mint transition-colors uppercase tracking-wider">
               {link.name}
             </Link>
           ))}
@@ -127,7 +113,7 @@ export default function HeaderClient({ user, dashboardHref }: HeaderClientProps)
           </div>
 
           {dashboardHref && (
-            <Link href={dashboardHref} className="hidden sm:inline-flex px-5 py-1.5 rounded-full text-xs font-black border border-arcade-mint text-arcade-mint hover:bg-arcade-mint hover:text-arcade-bg transition-all uppercase">
+            <Link href={dashboardHref} className="hidden sm:inline-flex px-5 py-1.5 rounded-full font-[family-name:var(--font-heading)] text-lg leading-4 border border-arcade-mint text-arcade-mint hover:bg-arcade-mint hover:text-arcade-bg transition-all uppercase">
               Dashboard
             </Link>
           )}
@@ -139,7 +125,7 @@ export default function HeaderClient({ user, dashboardHref }: HeaderClientProps)
                   <SignOutButton />
                 </div>
               ) : LOGIN_ENABLED && (
-                <Link href="/login" className="px-3 sm:px-5 py-1.5 rounded-full text-xs font-black border border-arcade-mint text-arcade-mint hover:bg-arcade-mint hover:text-arcade-bg transition-all uppercase">
+                <Link href="/login" className="px-3 sm:px-5 py-1.5 rounded-full font-[family-name:var(--font-heading)] text-lg leading-4 border border-arcade-mint text-arcade-mint hover:bg-arcade-mint hover:text-arcade-bg transition-all uppercase">
                   Login
                 </Link>
               )}
@@ -147,15 +133,15 @@ export default function HeaderClient({ user, dashboardHref }: HeaderClientProps)
           )}
 
           <button className="lg:hidden text-white p-1" aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            {mobileMenuOpen ? <XIcon size={20} /> : <MenuIcon size={20} />}
+            {mobileMenuOpen ? <Close width={ICON_SIZE} height={ICON_SIZE} aria-hidden /> : <Menu width={ICON_SIZE} height={ICON_SIZE} aria-hidden />}
           </button>
         </div>
       </div>
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="pointer-events-auto lg:hidden mt-3 mx-auto max-w-screen-xl bg-arcade-indigo-deep rounded-3xl px-8 py-6 shadow-xl border-2 border-arcade-pink">
-          <nav className="flex flex-col gap-4 text-lg font-bold">
+        <div className="pointer-events-auto relative z-20 lg:hidden mt-3 mx-auto max-w-screen-xl bg-arcade-indigo-deep rounded-3xl px-8 py-6 shadow-xl border-2 border-arcade-pink">
+          <nav className="flex flex-col gap-4 font-[family-name:var(--font-heading)] text-2xl uppercase tracking-wider">
             {navLinks.map((link) => (
               <Link key={link.name} href={screenHref(link.screen)} className="text-white border-b border-white/10 pb-2" onClick={(e) => onNavClick(e, link.screen, true)}>
                 {link.name}

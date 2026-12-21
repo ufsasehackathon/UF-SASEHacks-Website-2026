@@ -23,6 +23,7 @@
     "gsap": "^3.13.0",
     "next": "15.5.9",
     "papaparse": "^5.7.1",
+    "pixelarticons": "^2.4.2",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-hook-form": "^7.65.0",

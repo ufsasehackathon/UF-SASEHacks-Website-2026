@@ -76,7 +76,7 @@ export function ScheduleContent() {
               type="button"
               aria-pressed={selected}
               onClick={() => setDayId(d.id)}
-              className={`rounded-xl border-4 px-5 py-2 font-[family-name:var(--font-heading)] text-2xl uppercase transition-colors md:px-8 md:text-3xl ${
+              className={`rounded-full border-4 px-5 py-2 font-[family-name:var(--font-heading)] text-2xl uppercase transition-colors md:px-8 md:text-3xl ${
                 selected
                   ? "border-arcade-pink bg-arcade-pink text-white"
                   : "border-arcade-violet bg-arcade-indigo text-arcade-yellow hover:border-arcade-pink"
@@ -99,7 +99,7 @@ export function ScheduleContent() {
               </span>
               <span className="flex flex-1 flex-wrap items-center justify-between gap-x-4 py-3 pr-4">
                 <span className="font-[family-name:var(--font-heading)] text-2xl text-white">{e.title}</span>
-                <span className={`font-[family-name:var(--font-body)] text-xs font-bold uppercase tracking-widest ${style.text}`}>
+                <span className={`font-[family-name:var(--font-body)] text-sm font-bold ${style.text}`}>
                   {style.label}
                 </span>
               </span>
