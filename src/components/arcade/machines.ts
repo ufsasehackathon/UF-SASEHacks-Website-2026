@@ -32,7 +32,7 @@ export type Scene = {
 };
 
 /**
- * Phones and small tablets: six cabinets, no title in the art (the hero shows the logo above it).
+ * Below lg (1024 px: phones and tablets, with the header's menu): six cabinets, no title in the art (the hero shows the logo above it).
  * Built by scripts/arcade-assets.py (mobile), which prints the outlines and cutout boxes below.
  */
 export const MOBILE_SCENE: Scene = {
@@ -85,7 +85,8 @@ export const MOBILE_SCENE: Scene = {
 };
 
 /**
- * md and up: the full-room art with the SASEHACKS title, dates/venue and an "Apply now" sign.
+ * lg (1024 px) and up, the same width where the header switches from the menu to the full nav
+ * (which has no Team link): the full-room art with the SASEHACKS title, dates/venue and an "Apply now" sign.
  * Five cabinets (no Meet the Team; it's in the header nav and further down the page).
  * Built by scripts/arcade-assets.py (desktop), which prints the outlines and cutout boxes below.
  */

@@ -14,7 +14,9 @@
 }
 
 :root {
-  --background: #ffffff;
+  /* The arcade navy, so scrolling past the top or bottom (overscroll) never shows white.
+     Every page still paints its own background (the portal and dashboards are cream). */
+  --background: #000040;
   --foreground: #0a0a0a;
 }
 

@@ -43,7 +43,7 @@ const TEAMS: Team[] = [
       { name: "Sarah Zhang", linkedin: "https://www.linkedin.com/in/sarah-zhang14/", photo: getPublicImageUrl("teams/2027/sarah-zhang.webp") },
       { name: "Stella Huang", linkedin: "https://www.linkedin.com/in/huang-stella/", photo: getPublicImageUrl("teams/2027/stella-huang.webp") },
       { name: "Taran Raj", linkedin: "https://www.linkedin.com/in/taranraj/", photo: getPublicImageUrl("teams/workshop/taran-raj.jpg") },
-      { name: "Ojas Mishra" },
+      { name: "Ojas Mishra", linkedin: "https://www.linkedin.com/in/ojasvamishra/" },
     ],
   },
   {

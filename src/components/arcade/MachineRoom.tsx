@@ -159,14 +159,14 @@ export default function MachineRoom({ applyOpen, desktopAvoid }: Props) {
 
   return (
     <div className={`flex w-full flex-1 flex-col ${zooming ? "pointer-events-none" : ""}`}>
-      <SceneArt ref={mobileRef} scene={MOBILE_SCENE} onCabinetClick={onCabinetClick} className="md:hidden" />
+      <SceneArt ref={mobileRef} scene={MOBILE_SCENE} onCabinetClick={onCabinetClick} className="lg:hidden" />
       <SceneArt
         ref={desktopRef}
         scene={DESKTOP_SCENE}
         onCabinetClick={onCabinetClick}
         showApplySign={applyOpen}
         avoid={desktopAvoid}
-        className="hidden md:block"
+        className="hidden lg:block"
       />
       {/* Covers the window (header included) at the end of a zoom, so the page fades in from it */}
       <div

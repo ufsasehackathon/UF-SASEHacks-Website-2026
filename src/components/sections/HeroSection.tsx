@@ -9,7 +9,7 @@ type Props = {
   applyOpen: boolean;
 };
 
-// Desktop: the art's space starts 4.5rem down (md:pt) and spans the full width. The MLH badge
+// Desktop: the art's space starts 4.5rem down (lg:pt) and spans the full width. The MLH badge
 // (in the header) hangs over its top-left; keep the art's title clear of it.
 const BADGE = { right: MLH_BADGE_RIGHT, bottom: `calc(${MLH_BADGE_HEIGHT} + 8px - 4.5rem)` };
 /**
@@ -21,8 +21,8 @@ const BADGE = { right: MLH_BADGE_RIGHT, bottom: `calc(${MLH_BADGE_HEIGHT} + 8px 
 export default function HeroSection({ applyOpen }: Props) {
   return (
     // Everything is visible without scrolling: the machine room takes whatever height is left.
-    <section className="relative flex h-dvh min-h-[560px] w-full flex-col overflow-hidden bg-arcade-bg pb-3 pt-28 md:pt-[4.5rem]">
-      <div className="mx-auto flex w-full max-w-6xl shrink-0 flex-col items-center px-4 text-center md:hidden">
+    <section className="relative flex h-dvh min-h-[560px] w-full flex-col overflow-hidden bg-arcade-bg pb-3 pt-28 lg:pt-[4.5rem]">
+      <div className="mx-auto flex w-full max-w-6xl shrink-0 flex-col items-center px-4 text-center lg:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={getPublicImageUrl("/home/logo-horizontal.svg")}
@@ -45,7 +45,7 @@ export default function HeroSection({ applyOpen }: Props) {
 
       {/* Apply while applications are open (on desktop the art's sign is the link instead) */}
       {applyOpen && (
-        <div className="mt-3 flex shrink-0 justify-center md:hidden">
+        <div className="mt-3 flex shrink-0 justify-center lg:hidden">
           <Link
             href="/portal"
             className="rounded-lg bg-arcade-pink px-6 py-1.5 font-[family-name:var(--font-heading)] text-xl uppercase tracking-wider text-white shadow-[4px_4px_0_var(--color-arcade-yellow)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-arcade-mint"
@@ -55,7 +55,7 @@ export default function HeroSection({ applyOpen }: Props) {
         </div>
       )}
 
-      <div className="mt-2 flex min-h-0 flex-1 flex-col md:mt-0">
+      <div className="mt-2 flex min-h-0 flex-1 flex-col lg:mt-0">
         <MachineRoom applyOpen={applyOpen} desktopAvoid={BADGE} />
       </div>
     </section>
