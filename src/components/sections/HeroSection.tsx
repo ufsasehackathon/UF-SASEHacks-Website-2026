@@ -39,10 +39,7 @@ export default function HeroSection({ applyOpen }: Props) {
 
         <p className="mt-1 font-[family-name:var(--font-body)] text-base font-bold text-arcade-mint">
           {DATES}
-          <span aria-hidden="true" className="mx-3 text-arcade-pink">
-            ◆
-          </span>
-          <br className="sm:hidden" />
+          <br />
           {VENUE}, {CITY}
         </p>
       </div>

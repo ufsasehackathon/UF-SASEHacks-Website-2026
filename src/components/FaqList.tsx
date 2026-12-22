@@ -39,6 +39,43 @@ function renderAnswer(text: string) {
   return parts.length > 0 ? parts : text;
 }
 
+/**
+ * An answer's lines: "• " lines (from parseFaqCsv) become a list with a hanging indent, so a
+ * wrapped bullet stays right of its dot; other lines are paragraphs.
+ */
+function renderAnswerBlocks(text: string) {
+  const blocks: React.ReactElement[] = [];
+  let bullets: string[] = [];
+  const flush = () => {
+    if (!bullets.length) return;
+    blocks.push(
+      <ul key={`ul-${blocks.length}`} className="space-y-1">
+        {bullets.map((line, i) => (
+          <li key={i} className="flex gap-2">
+            <span aria-hidden="true">•</span>
+            <span className="min-w-0 flex-1">{renderAnswer(line)}</span>
+          </li>
+        ))}
+      </ul>
+    );
+    bullets = [];
+  };
+  for (const line of text.split("\n")) {
+    if (line.startsWith("• ")) {
+      bullets.push(line.slice(2));
+    } else {
+      flush();
+      blocks.push(
+        <p key={`p-${blocks.length}`} className="whitespace-pre-wrap">
+          {renderAnswer(line)}
+        </p>
+      );
+    }
+  }
+  flush();
+  return blocks;
+}
+
 export default function FaqList({ items }: { items: Item[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   // The list can be on the page twice (FAQ section + FAQ cabinet screen), so ids need a prefix.
@@ -96,9 +133,9 @@ export default function FaqList({ items }: { items: Item[] }) {
               }`}
             >
               <div className="overflow-hidden">
-                <p className="mx-5 border-t-2 border-arcade-violet pb-5 pt-4 font-[family-name:var(--font-body)] text-base leading-relaxed text-white/90 whitespace-pre-wrap md:mx-6 md:pb-6 md:text-lg">
-                  {renderAnswer(item.answer)}
-                </p>
+                <div className="mx-5 space-y-1 border-t-2 border-arcade-violet pb-5 pt-4 font-[family-name:var(--font-body)] text-base leading-relaxed text-white/90 md:mx-6 md:pb-6 md:text-lg">
+                  {renderAnswerBlocks(item.answer)}
+                </div>
               </div>
             </div>
           </div>

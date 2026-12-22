@@ -133,7 +133,7 @@ export function CheckinSearch({
         type="search"
         value={query}
         onChange={e => setQuery(e.target.value)}
-        placeholder="Search name, email or Discord username"
+        placeholder="Search name, email, or Discord username"
         aria-label="Search people"
         className="w-full rounded-lg border border-[#560700]/30 bg-white px-3 py-2 sm:max-w-md"
       />

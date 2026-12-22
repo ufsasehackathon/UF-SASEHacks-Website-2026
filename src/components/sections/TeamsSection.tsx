@@ -77,11 +77,12 @@ export function TeamContent() {
     <div className="space-y-10">
       {TEAMS.map((team) => (
         <div key={team.id}>
-          <h3 className="mb-4 font-[family-name:var(--font-heading)] text-3xl uppercase text-arcade-mint md:text-4xl">
+          <h3 className="mb-4 text-center font-[family-name:var(--font-heading)] text-3xl uppercase text-arcade-mint md:text-4xl">
             {team.label}
           </h3>
           {/* z-10: above the screen's scanlines (.crt::after), so the photos stay clean */}
-          <ul className="relative z-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {/* flex-wrap + justify-center: short rows (Director, Website) sit in the middle */}
+          <ul className="relative z-10 flex flex-wrap justify-center gap-4">
             {team.members.map((m) => {
               const card = (
                 <>
@@ -101,7 +102,7 @@ export function TeamContent() {
                 </>
               );
               return (
-                <li key={m.name} className="text-center">
+                <li key={m.name} className="w-[calc(50%-0.5rem)] text-center sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-5rem)/6)]">
                   {m.linkedin ? (
                     <a
                       href={m.linkedin}
