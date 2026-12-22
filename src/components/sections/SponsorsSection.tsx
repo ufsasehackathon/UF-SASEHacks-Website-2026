@@ -105,7 +105,8 @@ export function SponsorsContent() {
           budget.
         </p>
         <div className="mx-auto mt-6 flex max-w-md flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-          <span className="flex-1 break-all rounded-full bg-arcade-bg px-5 py-3 font-[family-name:var(--font-body)] font-bold text-arcade-mint">
+          {/* transparent border: same height as the Copy button's 2px border */}
+          <span className="flex-1 break-all rounded-full border-2 border-transparent bg-arcade-bg px-5 py-3 font-[family-name:var(--font-body)] font-bold text-arcade-mint">
             {SPONSOR_EMAIL}
           </span>
           <button

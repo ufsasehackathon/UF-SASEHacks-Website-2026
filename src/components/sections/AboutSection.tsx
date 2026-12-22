@@ -21,7 +21,7 @@ const WHO_CAN_COME = [
   "Any college student, undergrad or grad",
   "Every major and skill level",
   "No coding experience needed",
-  "Free meals, snacks and swag",
+  "Free meals, snacks, and swag",
 ];
 
 const heading = "font-[family-name:var(--font-heading)]";
@@ -43,7 +43,7 @@ export function AboutContent() {
              Press start on your idea
           </h2>
           <p className={`${body} mt-6 max-w-[34rem] text-lg leading-relaxed text-white/90 md:text-xl`}>
-            SASEHacks is a hackathon where students team up to design, build and present a project
+            SASEHacks is a hackathon where students team up to design, build, and present a project
             that solves a real-world problem, from scratch. It&apos;s hosted by the Society of Asian
             Scientists and Engineers at UF and open to builders of every background.
           </p>

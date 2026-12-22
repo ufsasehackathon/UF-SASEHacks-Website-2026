@@ -121,7 +121,7 @@ export function ApplicationsTable({ rows }: { rows: ApplicantRow[] }) {
           type="search"
           value={query}
           onChange={e => setQuery(e.target.value)}
-          placeholder="Search name, email or school"
+          placeholder="Search name, email, or school"
           aria-label="Search applicants"
           className="w-full rounded-lg border border-[#560700]/30 bg-white px-3 py-2 sm:max-w-sm"
         />

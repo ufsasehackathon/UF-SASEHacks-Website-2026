@@ -48,7 +48,7 @@ export const MOBILE_SCENE: Scene = {
   image: getPublicImageUrl("/home/machines.webp"),
   width: 2732,
   height: 1945,
-  alt: "An arcade room with six cabinets labeled About, Tracks, Schedule, Sponsors, Meet the Team and FAQ",
+  alt: "An arcade room with six cabinets labeled About, Tracks, Schedule, Sponsors, Meet the Team, and FAQ",
   // back to front
   cabinets: [
     {
@@ -108,7 +108,7 @@ export const DESKTOP_SCENE: Scene = {
   image: desktop("room"),
   width: 2400,
   height: 1813,
-  alt: "SASEHACKS, February 26-28, 2027, Harrell Medical Education Building: an arcade room with cabinets labeled About, Tracks, Schedule, Sponsors and FAQ",
+  alt: "SASEHACKS, February 26-28, 2027, Harrell Medical Education Building: an arcade room with cabinets labeled About, Tracks, Schedule, Sponsors, and FAQ",
   // Crop some empty wall above the title (it ends up behind the header) and floor at the bottom.
   // Keeps the sign, the title and every cabinet's screen and controls.
   keepRows: [200, 1460],

@@ -100,9 +100,10 @@ export function ScheduleContent() {
               <span className="w-24 shrink-0 self-center px-3 font-[family-name:var(--font-body)] text-sm font-bold text-white/80 md:w-28 md:text-base">
                 {e.time}
               </span>
-              <span className="flex flex-1 flex-wrap items-center justify-between gap-x-4 py-3 pr-4">
-                <span className="font-[family-name:var(--font-heading)] text-2xl text-white">{e.title}</span>
-                <span className={`font-[family-name:var(--font-body)] text-sm font-bold ${style.text}`}>
+              {/* No wrap: a long title wraps onto two lines itself, so the label stays on the right */}
+              <span className="flex min-w-0 flex-1 items-center justify-between gap-x-4 py-3 pr-4">
+                <span className="min-w-0 font-[family-name:var(--font-heading)] text-2xl leading-tight text-white max-[359px]:text-xl">{e.title}</span>
+                <span className={`shrink-0 font-[family-name:var(--font-body)] text-sm font-bold ${style.text}`}>
                   {style.label}
                 </span>
               </span>
